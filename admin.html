@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Cadastrar · Mural da Sala</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#0a0c12;--card:#161a26;--card2:#1c2130;--line:#2a3142;--txt:#f2f4f8;--muted:#8b93a7;
+    --reuniao:#3b82f6;--prazo:#ef4444;--evento:#a855f7;--pauta:#f59e0b;--lembrete:#10b981;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--txt);
+    min-height:100vh;padding:18px 16px 60px;-webkit-font-smoothing:antialiased}
+  .top{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+  .top .dot{width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,var(--evento),var(--reuniao));box-shadow:0 0 14px rgba(99,102,241,.6)}
+  .top h1{font-size:19px;font-weight:800;letter-spacing:-.01em}
+  .top a{margin-left:auto;font-size:13px;color:var(--muted);text-decoration:none;border:1px solid var(--line);padding:7px 12px;border-radius:10px}
+  .card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:18px;padding:18px 16px;margin-bottom:18px}
+  .card h2{font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:14px;font-weight:700}
+  label{display:block;font-size:13px;color:var(--muted);font-weight:600;margin:14px 0 7px}
+  label:first-of-type{margin-top:0}
+  input,textarea,select{width:100%;background:#0e1119;border:1px solid var(--line);border-radius:12px;
+    color:var(--txt);font-size:16px;font-family:inherit;padding:13px 14px;outline:none}
+  input:focus,textarea:focus,select:focus{border-color:#4b5673}
+  textarea{resize:none;min-height:54px}
+  .cats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .cat{border:1.5px solid var(--line);border-radius:12px;padding:11px 6px;text-align:center;font-size:13px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;background:#0e1119;transition:.12s}
+  .cat .cd{width:16px;height:16px;border-radius:50%}
+  .cat.active{background:#0e1119;border-width:2px}
+  .row{display:flex;gap:10px}
+  .row>div{flex:1}
+  .toggle{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14px;color:var(--txt);font-weight:600}
+  .toggle input{width:auto;transform:scale(1.3);accent-color:var(--evento)}
+  .btn{width:100%;margin-top:18px;background:linear-gradient(135deg,var(--evento),var(--reuniao));color:#fff;
+    border:none;border-radius:14px;padding:15px;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit}
+  .btn:active{transform:scale(.98)}
+  .btn.cancel{background:#0e1119;border:1px solid var(--line);color:var(--muted);margin-top:8px}
+  .item{display:flex;align-items:center;gap:11px;padding:13px 12px;background:#0e1119;border:1px solid var(--line);border-radius:14px;margin-bottom:9px}
+  .item .bar{width:5px;align-self:stretch;border-radius:4px;flex-shrink:0}
+  .item .ic{flex:1;min-width:0}
+  .item .ic .t{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item .ic .m{font-size:12px;color:var(--muted);margin-top:3px}
+  .item .acts{display:flex;gap:6px;flex-shrink:0}
+  .iconbtn{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:#161a26;color:var(--muted);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .iconbtn:active{transform:scale(.92)}
+  .seg{display:flex;background:#0e1119;border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:14px}
+  .seg button{flex:1;border:none;background:none;color:var(--muted);font-size:13px;font-weight:700;padding:9px;border-radius:9px;cursor:pointer;font-family:inherit}
+  .seg button.on{background:var(--card2);color:var(--txt)}
+  .empty{color:var(--muted);font-size:14px;text-align:center;padding:18px 0;font-style:italic}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(100px);background:var(--lembrete);
+    color:#04210f;font-weight:700;padding:12px 22px;border-radius:999px;font-size:14px;transition:.3s;z-index:10;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .done .t{text-decoration:line-through;opacity:.5}
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="dot"></div>
+    <h1>Cadastrar no Mural</h1>
+    <a href="index.html" target="_blank">Ver TV ↗</a>
+  </div>
+
+  <div class="card">
+    <h2 id="formTitle">Novo item</h2>
+    <input type="hidden" id="editId" />
+    <label>Título</label>
+    <input id="f_title" placeholder="Ex: Reunião com cliente" />
+
+    <label>Categoria</label>
+    <div class="cats" id="cats"></div>
+
+    <label>Descrição (opcional)</label>
+    <textarea id="f_desc" placeholder="Detalhes, local, observações…"></textarea>
+
+    <div class="toggle">
+      <input type="checkbox" id="f_hasdate" checked />
+      <label for="f_hasdate" style="margin:0;color:var(--txt)">Tem data definida</label>
+    </div>
+
+    <div id="dateFields">
+      <div class="row" style="margin-top:14px">
+        <div><label>Data</label><input type="date" id="f_date" /></div>
+        <div><label>Hora</label><input type="time" id="f_time" /></div>
+      </div>
+      <div class="toggle">
+        <input type="checkbox" id="f_allday" />
+        <label for="f_allday" style="margin:0;color:var(--txt)">Dia inteiro (sem horário)</label>
+      </div>
+    </div>
+
+    <button class="btn" id="saveBtn" onclick="save()">Adicionar ao mural</button>
+    <button class="btn cancel" id="cancelBtn" onclick="resetForm()" style="display:none">Cancelar edição</button>
+  </div>
+
+  <div class="card">
+    <div class="seg">
+      <button class="on" id="tabEv" onclick="setTab('ev')">Eventos com data</button>
+      <button id="tabPa" onclick="setTab('pa')">Assuntos</button>
+    </div>
+    <div id="list"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+const sb=supabase.createClient(SUPA_URL,SUPA_KEY);
+const CAT={reuniao:{c:'#3b82f6',l:'Reunião'},prazo:{c:'#ef4444',l:'Prazo'},evento:{c:'#a855f7',l:'Evento'},pauta:{c:'#f59e0b',l:'Pauta'},lembrete:{c:'#10b981',l:'Lembrete'}};
+const MESC=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+let ITEMS=[],TAB='ev',selCat='reuniao';
+
+// monta categorias
+const catWrap=document.getElementById('cats');
+Object.entries(CAT).forEach(([k,v])=>{
+  const d=document.createElement('div');d.className='cat'+(k===selCat?' active':'');d.dataset.k=k;
+  d.style.borderColor=k===selCat?v.c:'';
+  d.innerHTML='<span class="cd" style="background:'+v.c+'"></span>'+v.l;
+  d.onclick=()=>{selCat=k;document.querySelectorAll('.cat').forEach(c=>{c.classList.remove('active');c.style.borderColor=''});
+    d.classList.add('active');d.style.borderColor=v.c};
+  catWrap.appendChild(d);
+});
+
+document.getElementById('f_hasdate').onchange=e=>{document.getElementById('dateFields').style.display=e.target.checked?'block':'none'};
+
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+
+function setTab(t){TAB=t;document.getElementById('tabEv').classList.toggle('on',t==='ev');document.getElementById('tabPa').classList.toggle('on',t==='pa');renderList()}
+
+async function save(){
+  const title=document.getElementById('f_title').value.trim();
+  if(!title){toast('Digite um título');return}
+  const hasDate=document.getElementById('f_hasdate').checked;
+  const allday=document.getElementById('f_allday').checked;
+  let event_date=null;
+  if(hasDate){
+    const d=document.getElementById('f_date').value;
+    if(!d){toast('Escolha uma data');return}
+    const t=allday?'09:00':(document.getElementById('f_time').value||'09:00');
+    event_date=new Date(d+'T'+t).toISOString();
+  }
+  const payload={title,description:document.getElementById('f_desc').value.trim()||null,
+    category:selCat,event_date,all_day:hasDate?allday:true};
+  const id=document.getElementById('editId').value;
+  let res;
+  if(id){res=await sb.from('mural_items').update(payload).eq('id',id)}
+  else{res=await sb.from('mural_items').insert(payload)}
+  if(res.error){toast('Erro ao salvar');console.error(res.error);return}
+  toast(id?'Atualizado ✓':'Adicionado ✓');resetForm();load();
+}
+
+function resetForm(){
+  document.getElementById('editId').value='';
+  document.getElementById('f_title').value='';
+  document.getElementById('f_desc').value='';
+  document.getElementById('f_date').value='';
+  document.getElementById('f_time').value='';
+  document.getElementById('f_hasdate').checked=true;
+  document.getElementById('f_allday').checked=false;
+  document.getElementById('dateFields').style.display='block';
+  document.getElementById('formTitle').textContent='Novo item';
+  document.getElementById('saveBtn').textContent='Adicionar ao mural';
+  document.getElementById('cancelBtn').style.display='none';
+  selCat='reuniao';document.querySelectorAll('.cat').forEach(c=>{const on=c.dataset.k==='reuniao';c.classList.toggle('active',on);c.style.borderColor=on?CAT.reuniao.c:''});
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function edit(id){
+  const i=ITEMS.find(x=>x.id===id);if(!i)return;
+  document.getElementById('editId').value=i.id;
+  document.getElementById('f_title').value=i.title;
+  document.getElementById('f_desc').value=i.description||'';
+  selCat=i.category;document.querySelectorAll('.cat').forEach(c=>{const on=c.dataset.k===i.category;c.classList.toggle('active',on);c.style.borderColor=on?CAT[i.category].c:''});
+  const hd=!!i.event_date;
+  document.getElementById('f_hasdate').checked=hd;
+  document.getElementById('dateFields').style.display=hd?'block':'none';
+  if(hd){const d=new Date(i.event_date);
+    document.getElementById('f_date').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    document.getElementById('f_time').value=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+    document.getElementById('f_allday').checked=!!i.all_day;}
+  document.getElementById('formTitle').textContent='Editar item';
+  document.getElementById('saveBtn').textContent='Salvar alterações';
+  document.getElementById('cancelBtn').style.display='block';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+async function del(id){
+  if(!confirm('Excluir este item?'))return;
+  const {error}=await sb.from('mural_items').delete().eq('id',id);
+  if(error){toast('Erro ao excluir');return}
+  toast('Excluído');load();
+}
+async function toggleDone(id,cur){
+  await sb.from('mural_items').update({done:!cur}).eq('id',id);load();
+}
+
+function renderList(){
+  const el=document.getElementById('list');el.innerHTML='';
+  let list;
+  if(TAB==='ev'){list=ITEMS.filter(i=>i.event_date).sort((a,b)=>new Date(a.event_date)-new Date(b.event_date))}
+  else{list=ITEMS.filter(i=>!i.event_date)}
+  if(!list.length){el.innerHTML='<div class="empty">'+(TAB==='ev'?'Nenhum evento cadastrado':'Nenhum assunto cadastrado')+'</div>';return}
+  list.forEach(i=>{
+    const c=CAT[i.category]||CAT.evento;
+    const div=document.createElement('div');div.className='item'+(i.done?' done':'');
+    let meta='<span style="color:'+c.c+';font-weight:700">'+c.l+'</span>';
+    if(i.event_date){const d=new Date(i.event_date);
+      meta+=' · '+d.getDate()+' '+MESC[d.getMonth()]+(i.all_day?'':' · '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'))}
+    const doneBtn=!i.event_date?'<button class="iconbtn" onclick="toggleDone(\''+i.id+'\','+i.done+')" title="Resolver">'+(i.done?'↺':'✓')+'</button>':'';
+    div.innerHTML='<span class="bar" style="background:'+c.c+'"></span>'+
+      '<div class="ic"><div class="t">'+esc(i.title)+'</div><div class="m">'+meta+'</div></div>'+
+      '<div class="acts">'+doneBtn+
+      '<button class="iconbtn" onclick="edit(\''+i.id+'\')">✎</button>'+
+      '<button class="iconbtn" onclick="del(\''+i.id+'\')">🗑</button></div>';
+    el.appendChild(div);
+  });
+}
+function esc(s){return(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+async function load(){
+  const {data,error}=await sb.from('mural_items').select('*');
+  if(error){console.error(error);return}
+  ITEMS=data||[];renderList();
+}
+sb.channel('mural_admin').on('postgres_changes',{event:'*',schema:'public',table:'mural_items'},()=>load()).subscribe();
+load();
+</script>
+</body>
+</html>

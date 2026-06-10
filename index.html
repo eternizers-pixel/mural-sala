@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mural da Sala</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#0a0c12;
+    --bg2:#10131c;
+    --card:#161a26;
+    --card2:#1c2130;
+    --line:#262c3d;
+    --txt:#f2f4f8;
+    --muted:#8b93a7;
+    --reuniao:#3b82f6;
+    --prazo:#ef4444;
+    --evento:#a855f7;
+    --pauta:#f59e0b;
+    --lembrete:#10b981;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'Inter',system-ui,sans-serif;
+    background:radial-gradient(1200px 800px at 80% -10%, #15233f 0%, var(--bg) 55%);
+    color:var(--txt);
+    overflow:hidden;
+    height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{
+    height:100vh;
+    display:flex;
+    flex-direction:column;
+    padding:2.2vh 2.4vw;
+    gap:1.8vh;
+  }
+  header{
+    display:flex;justify-content:space-between;align-items:flex-end;
+    border-bottom:1px solid var(--line);
+    padding-bottom:1.6vh;
+  }
+  .brand{display:flex;align-items:center;gap:.9vw}
+  .dot{width:1.1vw;height:1.1vw;min-width:14px;min-height:14px;border-radius:50%;
+    background:linear-gradient(135deg,var(--evento),var(--reuniao));
+    box-shadow:0 0 18px rgba(99,102,241,.6)}
+  .brand h1{font-size:2.1vw;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:1vw}
+  .clock{text-align:right}
+  .clock .time{font-size:3.4vw;font-weight:800;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+  .clock .date{font-size:1.15vw;color:var(--muted);font-weight:500;text-transform:capitalize;margin-top:.5vh}
+
+  .grid{flex:1;display:grid;grid-template-columns:1.55fr 1fr;grid-template-rows:auto 1fr;gap:1.8vh 1.8vw;min-height:0}
+  .hero{grid-column:1;grid-row:1}
+  .events{grid-column:1;grid-row:2;min-height:0}
+  .side{grid-column:2;grid-row:1 / span 2;display:flex;flex-direction:column;gap:1.8vh;min-height:0}
+
+  .card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);
+    border-radius:22px;padding:2.2vh 1.6vw;position:relative;overflow:hidden}
+  .card-title{display:flex;align-items:center;gap:.6vw;font-size:1.05vw;font-weight:700;
+    text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:1.4vh}
+  .card-title .bar{width:.35vw;height:1.3vw;border-radius:4px;background:var(--evento)}
+
+  .hero{background:linear-gradient(120deg,#1a2236,#161a26);border:1px solid var(--line);border-radius:24px;
+    padding:2.4vh 2vw;display:flex;align-items:center;justify-content:space-between;gap:2vw}
+  .hero .label{font-size:1vw;font-weight:700;text-transform:uppercase;letter-spacing:.16em;color:var(--muted)}
+  .hero .htitle{font-size:2.9vw;font-weight:800;line-height:1.05;letter-spacing:-.02em;margin:1vh 0 .8vh}
+  .hero .hmeta{font-size:1.25vw;color:var(--muted);font-weight:500;display:flex;align-items:center;gap:.6vw}
+  .countbox{text-align:center;flex-shrink:0;padding:1vh 1.6vw;border-radius:20px;background:#0d101a;border:1px solid var(--line)}
+  .countbox .num{font-size:5.2vw;font-weight:900;line-height:1;letter-spacing:-.04em;
+    background:linear-gradient(135deg,#fff,#9db4ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .countbox .unit{font-size:1.05vw;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.12em;margin-top:.4vh}
+  .hero .tag{display:inline-flex;align-items:center;gap:.5vw;font-size:.95vw;font-weight:700;
+    padding:.5vh .9vw;border-radius:999px;text-transform:uppercase;letter-spacing:.06em}
+
+  .events{display:flex;flex-direction:column}
+  .evlist{flex:1;overflow:hidden;display:flex;flex-direction:column;gap:1.1vh;margin-top:.4vh}
+  .ev{display:flex;align-items:center;gap:1.1vw;padding:1.5vh 1.2vw;background:#0f131e;border:1px solid var(--line);
+    border-radius:16px;border-left:.4vw solid var(--evento)}
+  .ev .datebox{flex-shrink:0;text-align:center;min-width:4vw}
+  .ev .datebox .d{font-size:2vw;font-weight:800;line-height:1}
+  .ev .datebox .m{font-size:.85vw;font-weight:700;text-transform:uppercase;color:var(--muted);letter-spacing:.1em}
+  .ev .info{flex:1;min-width:0}
+  .ev .info .t{font-size:1.45vw;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ev .info .s{font-size:1vw;color:var(--muted);margin-top:.3vh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:.5vw}
+  .ev .time{flex-shrink:0;text-align:right}
+  .ev .time .hh{font-size:1.3vw;font-weight:700;font-variant-numeric:tabular-nums}
+  .ev .time .rel{font-size:.85vw;color:var(--muted)}
+  .chip{font-size:.8vw;font-weight:700;padding:.3vh .7vw;border-radius:999px;text-transform:uppercase;letter-spacing:.05em}
+
+  .cal{flex-shrink:0}
+  .cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2vh}
+  .cal-head .mname{font-size:1.5vw;font-weight:800;text-transform:capitalize}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:.5vh .4vw}
+  .cal-grid .wd{font-size:.85vw;color:var(--muted);font-weight:700;text-align:center;text-transform:uppercase;padding-bottom:.4vh}
+  .cal-grid .day{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    font-size:1.05vw;font-weight:600;border-radius:10px;color:var(--txt);position:relative}
+  .cal-grid .day.out{color:#3a4154}
+  .cal-grid .day.today{background:#fff;color:#0a0c12;font-weight:800}
+  .cal-grid .day .ev-dots{display:flex;gap:2px;position:absolute;bottom:.5vh}
+  .cal-grid .day .ev-dots i{width:.35vw;height:.35vw;min-width:5px;min-height:5px;border-radius:50%;display:block}
+
+  .pautas{flex:1;display:flex;flex-direction:column;min-height:0}
+  .plist{flex:1;overflow:hidden;display:flex;flex-direction:column;gap:1vh;margin-top:.4vh}
+  .pauta{display:flex;align-items:center;gap:.9vw;padding:1.3vh 1.1vw;background:#0f131e;border:1px solid var(--line);border-radius:14px}
+  .pauta .pdot{width:.9vw;height:.9vw;min-width:12px;min-height:12px;border-radius:50%;flex-shrink:0;background:var(--pauta)}
+  .pauta .pt{font-size:1.3vw;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+
+  .empty{color:var(--muted);font-size:1.1vw;padding:2vh 0;text-align:center;font-style:italic}
+  .footer{position:absolute;bottom:1vh;right:1.6vw;font-size:.7vw;color:#3a4154}
+  .live{display:inline-flex;align-items:center;gap:.4vw;font-size:.85vw;color:var(--muted);font-weight:500}
+  .live i{width:.5vw;height:.5vw;min-width:7px;min-height:7px;border-radius:50%;background:var(--lembrete);box-shadow:0 0 8px var(--lembrete);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="dot"></div>
+      <h1>Mural da Sala <span id="liveWrap" class="live"><i></i>ao vivo</span></h1>
+    </div>
+    <div class="clock">
+      <div class="time" id="clock">--:--</div>
+      <div class="date" id="today">—</div>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="hero card" id="hero">
+      <div style="flex:1">
+        <div class="label">⭐ Destaque do dia</div>
+        <div class="htitle" id="heroTitle">Carregando…</div>
+        <div class="hmeta" id="heroMeta"></div>
+      </div>
+      <div class="countbox">
+        <div class="num" id="countNum">—</div>
+        <div class="unit" id="countUnit">dias</div>
+      </div>
+    </div>
+
+    <div class="events card">
+      <div class="card-title"><span class="bar" style="background:var(--reuniao)"></span>Próximos eventos</div>
+      <div class="evlist" id="evlist"></div>
+    </div>
+
+    <div class="side">
+      <div class="cal card">
+        <div class="cal-head"><div class="mname" id="calMonth">—</div></div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+      <div class="pautas card">
+        <div class="card-title"><span class="bar" style="background:var(--pauta)"></span>Assuntos a discutir</div>
+        <div class="plist" id="plist"></div>
+      </div>
+    </div>
+  </div>
+  <div class="footer" id="footer"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+const sb = supabase.createClient(SUPA_URL, SUPA_KEY);
+const CAT = {
+  reuniao:{c:'#3b82f6',l:'Reunião'},
+  prazo:{c:'#ef4444',l:'Prazo'},
+  evento:{c:'#a855f7',l:'Evento'},
+  pauta:{c:'#f59e0b',l:'Pauta'},
+  lembrete:{c:'#10b981',l:'Lembrete'}
+};
+const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const MESC=['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
+const DIAS=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+
+let ITEMS=[];
+
+function cat(k){return CAT[k]||CAT.evento}
+function startOfDay(d){const x=new Date(d);x.setHours(0,0,0,0);return x}
+
+function relDays(date){
+  const now=startOfDay(new Date());
+  const t=startOfDay(date);
+  return Math.round((t-now)/86400000);
+}
+function relText(n){
+  if(n===0)return'hoje';
+  if(n===1)return'amanhã';
+  if(n<0)return'passou';
+  if(n<7)return'em '+n+' dias';
+  if(n<14)return'próxima semana';
+  return'em '+n+' dias';
+}
+
+function clock(){
+  const n=new Date();
+  document.getElementById('clock').textContent=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
+  document.getElementById('today').textContent=DIAS[n.getDay()]+', '+n.getDate()+' de '+MES[n.getMonth()];
+}
+
+function render(){
+  const now=new Date();
+  const dated=ITEMS.filter(i=>i.event_date).map(i=>({...i,_d:new Date(i.event_date)}))
+                    .filter(i=>i._d>=startOfDay(now)).sort((a,b)=>a._d-b._d);
+  const pautas=ITEMS.filter(i=>!i.event_date && !i.done);
+
+  const hero=dated[0];
+  const ht=document.getElementById('heroTitle'),hm=document.getElementById('heroMeta');
+  if(hero){
+    const n=relDays(hero._d);const c=cat(hero.category);
+    ht.textContent=hero.title;
+    const hh=hero.all_day?'Dia inteiro':String(hero._d.getHours()).padStart(2,'0')+':'+String(hero._d.getMinutes()).padStart(2,'0');
+    hm.innerHTML='<span class="tag" style="background:'+c.c+'22;color:'+c.c+'">'+c.l+'</span> '+
+      DIAS[hero._d.getDay()]+', '+hero._d.getDate()+' '+MESC[hero._d.getMonth()]+' · '+hh;
+    document.getElementById('hero').style.borderLeft='.5vw solid '+c.c;
+    const num=document.getElementById('countNum'),unit=document.getElementById('countUnit');
+    if(n===0){num.textContent='Hoje';num.style.fontSize='3.4vw';unit.textContent='é o dia';}
+    else if(n===1){num.textContent='1';num.style.fontSize='5.2vw';unit.textContent='dia';}
+    else{num.textContent=n;num.style.fontSize='5.2vw';unit.textContent='dias';}
+  }else{
+    ht.textContent='Nenhum evento agendado';hm.textContent='Cadastre pelo celular para ver aqui';
+    document.getElementById('countNum').textContent='—';
+    document.getElementById('hero').style.borderLeft='1px solid var(--line)';
+  }
+
+  const el=document.getElementById('evlist');el.innerHTML='';
+  const evs=dated.slice(0,5);
+  if(!evs.length){el.innerHTML='<div class="empty">Sem próximos eventos</div>';}
+  evs.forEach(i=>{
+    const c=cat(i.category);const n=relDays(i._d);
+    const hh=i.all_day?'Dia todo':String(i._d.getHours()).padStart(2,'0')+':'+String(i._d.getMinutes()).padStart(2,'0');
+    const div=document.createElement('div');div.className='ev';div.style.borderLeftColor=c.c;
+    div.innerHTML=
+      '<div class="datebox"><div class="d">'+i._d.getDate()+'</div><div class="m">'+MESC[i._d.getMonth()]+'</div></div>'+
+      '<div class="info"><div class="t">'+esc(i.title)+'</div>'+
+        '<div class="s"><span class="chip" style="background:'+c.c+'22;color:'+c.c+'">'+c.l+'</span>'+
+        (i.description?'<span>'+esc(i.description)+'</span>':'')+'</div></div>'+
+      '<div class="time"><div class="hh">'+hh+'</div><div class="rel">'+relText(n)+'</div></div>';
+    el.appendChild(div);
+  });
+
+  const pl=document.getElementById('plist');pl.innerHTML='';
+  if(!pautas.length){pl.innerHTML='<div class="empty">Nenhum assunto pendente</div>';}
+  pautas.slice(0,6).forEach(i=>{
+    const c=cat(i.category);
+    const div=document.createElement('div');div.className='pauta';
+    div.innerHTML='<span class="pdot" style="background:'+c.c+'"></span><span class="pt">'+esc(i.title)+'</span>';
+    pl.appendChild(div);
+  });
+
+  renderCal();
+  document.getElementById('footer').textContent='Atualizado '+now.toLocaleTimeString('pt-BR');
+}
+
+function renderCal(){
+  const now=new Date();const y=now.getFullYear(),m=now.getMonth();
+  document.getElementById('calMonth').textContent=MES[m]+' '+y;
+  const grid=document.getElementById('calGrid');grid.innerHTML='';
+  ['D','S','T','Q','Q','S','S'].forEach(w=>{const e=document.createElement('div');e.className='wd';e.textContent=w;grid.appendChild(e)});
+  const first=new Date(y,m,1).getDay();
+  const days=new Date(y,m+1,0).getDate();
+  const prevDays=new Date(y,m,0).getDate();
+  const map={};
+  ITEMS.filter(i=>i.event_date).forEach(i=>{const d=new Date(i.event_date);
+    if(d.getFullYear()===y&&d.getMonth()===m){(map[d.getDate()]=map[d.getDate()]||new Set()).add(cat(i.category).c)}});
+  for(let i=first-1;i>=0;i--){const e=document.createElement('div');e.className='day out';e.textContent=prevDays-i;grid.appendChild(e)}
+  for(let d=1;d<=days;d++){
+    const e=document.createElement('div');e.className='day'+(d===now.getDate()?' today':'');
+    e.innerHTML='<span>'+d+'</span>';
+    if(map[d]){const dots=document.createElement('div');dots.className='ev-dots';
+      [...map[d]].slice(0,3).forEach(c=>{const i=document.createElement('i');i.style.background=(d===now.getDate()?'#0a0c12':c);dots.appendChild(i)});
+      e.appendChild(dots)}
+    grid.appendChild(e);
+  }
+}
+
+function esc(s){return(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+async function load(){
+  const {data,error}=await sb.from('mural_items').select('*').order('event_date',{ascending:true});
+  if(error){console.error(error);return}
+  ITEMS=data||[];render();
+}
+
+sb.channel('mural').on('postgres_changes',{event:'*',schema:'public',table:'mural_items'},()=>load()).subscribe();
+
+clock();load();
+setInterval(clock,1000*15);
+setInterval(load,1000*60);
+setInterval(render,1000*60*30);
+</script>
+</body>
+</html>
